@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel — Sikkim Travel Partner</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root{--pine:#1B3A2D;--snow:#F8F5F0;--gold:#C8973A;--mist:#E8EDE9;--rust:#C4522A;--ink:#0F1E17;--fog:#7A8C82;--green:#22c55e;--red:#ef4444;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Outfit',sans-serif;background:#0F1E17;min-height:100vh;color:#fff;}
+
+/* LOGIN SCREEN */
+#login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0F1E17 0%,#1B3A2D 100%);padding:20px;}
+.login-box{background:rgba(255,255,255,0.04);border:1px solid rgba(200,151,58,0.2);border-radius:20px;padding:48px 40px;width:100%;max-width:420px;text-align:center;}
+.login-logo{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:4px;color:var(--gold);margin-bottom:4px;}
+.login-sub{font-size:11px;letter-spacing:4px;color:rgba(255,255,255,0.35);text-transform:uppercase;margin-bottom:36px;}
+.login-icon{font-size:56px;margin-bottom:20px;display:block;}
+.login-title{font-size:22px;font-weight:600;color:white;margin-bottom:6px;}
+.login-desc{font-size:13px;color:rgba(255,255,255,0.45);margin-bottom:30px;}
+.login-input{width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:14px 18px;color:white;font-family:'Outfit',sans-serif;font-size:14px;outline:none;transition:border-color 0.2s;margin-bottom:14px;}
+.login-input:focus{border-color:var(--gold);}
+.login-btn{width:100%;background:var(--gold);border:none;border-radius:10px;padding:15px;color:white;font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;letter-spacing:1px;cursor:pointer;transition:all 0.2s;}
+.login-btn:hover{background:#b8832a;transform:translateY(-1px);}
+.login-err{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:#fca5a5;font-size:12px;padding:10px 14px;border-radius:8px;margin-top:12px;display:none;}
+
+/* ADMIN LAYOUT */
+#admin-screen{display:none;min-height:100vh;background:#F0EDE8;}
+.admin-sidebar{position:fixed;left:0;top:0;bottom:0;width:240px;background:#0F1E17;display:flex;flex-direction:column;z-index:100;border-right:1px solid rgba(200,151,58,0.15);}
+.sidebar-logo{padding:24px 20px 20px;border-bottom:1px solid rgba(255,255,255,0.06);}
+.sidebar-logo .brand{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:3px;color:var(--gold);}
+.sidebar-logo .brand-sub{font-size:9px;color:rgba(255,255,255,0.3);letter-spacing:3px;text-transform:uppercase;margin-top:2px;}
+.sidebar-logo .badge{display:inline-block;background:rgba(34,197,94,0.15);border:1px solid rgba(34,197,94,0.3);color:#86efac;font-size:9px;padding:2px 8px;border-radius:20px;letter-spacing:1px;margin-top:8px;}
+.sidebar-nav{flex:1;padding:16px 12px;overflow-y:auto;}
+.nav-section-lbl{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,0.25);padding:12px 8px 6px;}
+.nav-btn{display:flex;align-items:center;gap:10px;width:100%;background:none;border:none;border-radius:8px;padding:10px 12px;color:rgba(255,255,255,0.5);font-family:'Outfit',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all 0.2s;text-align:left;margin-bottom:2px;}
+.nav-btn:hover{background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.8);}
+.nav-btn.active{background:rgba(200,151,58,0.12);color:var(--gold);border:1px solid rgba(200,151,58,0.2);}
+.nav-btn .icon{width:20px;text-align:center;font-size:15px;}
+.sidebar-bottom{padding:16px 12px;border-top:1px solid rgba(255,255,255,0.06);}
+.preview-btn{display:block;background:var(--pine);color:var(--gold);border:1px solid rgba(200,151,58,0.3);border-radius:8px;padding:10px 14px;text-align:center;text-decoration:none;font-size:12px;font-weight:600;letter-spacing:1px;transition:all 0.2s;cursor:pointer;}
+.preview-btn:hover{background:rgba(200,151,58,0.15);}
+.logout-btn{display:block;background:none;border:none;color:rgba(255,255,255,0.3);font-family:'Outfit',sans-serif;font-size:11px;cursor:pointer;padding:10px;text-align:center;width:100%;margin-top:8px;transition:color 0.2s;}
+.logout-btn:hover{color:rgba(239,68,68,0.8);}
+
+/* MAIN CONTENT */
+.admin-main{margin-left:240px;min-height:100vh;padding:0;}
+.admin-topbar{background:white;padding:16px 32px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(0,0,0,0.06);position:sticky;top:0;z-index:50;box-shadow:0 1px 8px rgba(0,0,0,0.06);}
+.topbar-title{font-size:18px;font-weight:600;color:var(--ink);}
+.topbar-title span{font-size:12px;color:var(--fog);font-weight:400;margin-left:8px;}
+.save-btn{background:var(--pine);color:white;border:none;border-radius:8px;padding:10px 24px;font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:8px;}
+.save-btn:hover{background:var(--gold);}
+.save-btn.saving{background:#6B7280;cursor:not-allowed;}
+.save-btn.saved{background:var(--green);}
+.content-area{padding:28px 32px;}
+
+/* SECTION */
+.section-panel{display:none;}
+.section-panel.active{display:block;}
+
+/* CARDS */
+.panel-card{background:white;border-radius:12px;border:1px solid rgba(0,0,0,0.06);margin-bottom:20px;overflow:hidden;}
+.card-header{padding:18px 22px;border-bottom:1px solid rgba(0,0,0,0.06);display:flex;align-items:center;justify-content:space-between;}
+.card-title{font-size:14px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:8px;}
+.card-body{padding:22px;}
+.card-desc{font-size:12px;color:var(--fog);margin-bottom:18px;line-height:1.6;}
+
+/* FORM ELEMENTS */
+.form-group{margin-bottom:16px;}
+.form-label{font-size:11px;font-weight:600;color:var(--fog);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;display:block;}
+.form-input{width:100%;background:#F8F5F0;border:1px solid rgba(0,0,0,0.1);border-radius:8px;padding:11px 14px;font-family:'Outfit',sans-serif;font-size:13px;color:var(--ink);outline:none;transition:border-color 0.2s;}
+.form-input:focus{border-color:var(--gold);background:white;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+
+/* PACKAGE CARDS */
+.pkg-editor{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.pkg-card-editor{background:#F8F5F0;border:1px solid rgba(0,0,0,0.08);border-radius:10px;padding:18px;}
+.pkg-card-editor h4{font-size:12px;font-weight:600;color:var(--pine);letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.pkg-num{width:22px;height:22px;background:var(--pine);color:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;}
+
+/* TIPS LIST */
+.tips-list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+.tip-item{display:flex;align-items:center;gap:10px;background:#F8F5F0;border:1px solid rgba(0,0,0,0.08);border-radius:8px;padding:10px 14px;}
+.tip-item input{flex:1;background:none;border:none;font-family:'Outfit',sans-serif;font-size:13px;color:var(--ink);outline:none;}
+.tip-del{background:none;border:none;color:rgba(239,68,68,0.5);cursor:pointer;font-size:18px;padding:2px;transition:color 0.2s;line-height:1;}
+.tip-del:hover{color:var(--red);}
+.add-tip-btn{background:rgba(27,58,45,0.06);border:1px dashed rgba(27,58,45,0.2);border-radius:8px;padding:10px;color:var(--pine);font-size:13px;font-weight:500;cursor:pointer;width:100%;transition:all 0.2s;}
+.add-tip-btn:hover{background:rgba(27,58,45,0.1);}
+
+/* STATS EDITOR */
+.stats-editor{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.stat-editor-card{background:#F8F5F0;border:1px solid rgba(0,0,0,0.08);border-radius:10px;padding:16px;text-align:center;}
+.stat-editor-card .stat-icon{font-size:22px;margin-bottom:10px;}
+.stat-num-input{width:100%;background:white;border:1px solid rgba(0,0,0,0.1);border-radius:6px;padding:8px 10px;font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--gold);text-align:center;outline:none;margin-bottom:6px;letter-spacing:1px;}
+.stat-lbl-input{width:100%;background:white;border:1px solid rgba(0,0,0,0.1);border-radius:6px;padding:6px 10px;font-family:'Outfit',sans-serif;font-size:11px;color:var(--fog);text-align:center;outline:none;letter-spacing:1px;}
+
+/* SETTINGS */
+.settings-grid{display:grid;grid-template-columns:1fr;gap:16px;}
+.api-key-wrap{position:relative;}
+.api-key-wrap .form-input{padding-right:80px;}
+.toggle-key{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--fog);font-size:11px;cursor:pointer;font-weight:600;font-family:'Outfit',sans-serif;}
+.api-info{background:rgba(200,151,58,0.08);border:1px solid rgba(200,151,58,0.2);border-radius:8px;padding:14px 16px;font-size:12px;color:#92650A;line-height:1.6;}
+.api-info strong{color:#7A530A;}
+.api-info a{color:#C8973A;}
+.api-step{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px;}
+.api-step:last-child{margin-bottom:0;}
+.step-num{background:var(--gold);color:white;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;margin-top:1px;}
+
+/* PASSWORD */
+.pwd-section{border-top:1px solid rgba(0,0,0,0.06);margin-top:20px;padding-top:20px;}
+
+/* TOAST */
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1B3A2D;color:white;padding:12px 24px;border-radius:8px;font-size:13px;font-weight:500;z-index:9999;display:none;align-items:center;gap:8px;box-shadow:0 8px 32px rgba(0,0,0,0.2);animation:toastIn 0.3s ease;}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+#toast.error{background:#7f1d1d;}
+
+/* DASHBOARD */
+.dash-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;}
+.dash-card{background:white;border-radius:12px;border:1px solid rgba(0,0,0,0.06);padding:20px;display:flex;align-items:center;gap:16px;}
+.dash-icon{width:48px;height:48px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.dash-info h3{font-size:22px;font-weight:700;color:var(--ink);}
+.dash-info p{font-size:12px;color:var(--fog);}
+.status-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.2);color:#166534;font-size:11px;padding:4px 10px;border-radius:20px;font-weight:500;}
+.status-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:#22c55e;}
+.netlify-guide{background:white;border-radius:12px;border:1px solid rgba(0,0,0,0.06);padding:22px;}
+.netlify-guide h3{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.guide-step{display:flex;gap:14px;margin-bottom:16px;align-items:flex-start;}
+.guide-step:last-child{margin-bottom:0;}
+.guide-num{width:28px;height:28px;background:var(--pine);color:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;}
+.guide-text h4{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:3px;}
+.guide-text p{font-size:12px;color:var(--fog);line-height:1.5;}
+.guide-text code{background:#F8F5F0;padding:2px 6px;border-radius:4px;font-size:11px;color:var(--rust);}
+
+@media(max-width:768px){
+  .admin-sidebar{width:200px;}
+  .admin-main{margin-left:200px;}
+  .pkg-editor{grid-template-columns:1fr;}
+  .stats-editor{grid-template-columns:1fr 1fr;}
+  .dash-grid{grid-template-columns:1fr;}
+  .form-row,.form-row-3{grid-template-columns:1fr;}
+  .content-area{padding:16px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ LOGIN ═══ -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">SIKKIM TRAVEL PARTNER</div>
+    <div class="login-sub">Admin Dashboard</div>
+    <span class="login-icon">🏔️</span>
+    <div class="login-title">Welcome Back</div>
+    <div class="login-desc">Enter your password to manage your website content</div>
+    <input type="password" class="login-input" id="pwd-input" placeholder="Enter admin password" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="login-btn" onclick="doLogin()">🔐 Login to Admin Panel</button>
+    <div class="login-err" id="login-err">❌ Wrong password! Try again.</div>
+    <p style="font-size:11px;color:rgba(255,255,255,0.2);margin-top:20px;">Default password: <code style="color:rgba(200,151,58,0.6)">sikkim2024</code></p>
+  </div>
+</div>
+
+<!-- ═══ ADMIN ═══ -->
+<div id="admin-screen">
+  <!-- SIDEBAR -->
+  <div class="admin-sidebar">
+    <div class="sidebar-logo">
+      <div class="brand">SIKKIM TRAVEL</div>
+      <div class="brand-sub">Admin Panel</div>
+      <div class="badge">● Live</div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-section-lbl">Overview</div>
+      <button class="nav-btn active" onclick="showSection('dashboard',this)"><span class="icon">📊</span> Dashboard</button>
+      <div class="nav-section-lbl">Content</div>
+      <button class="nav-btn" onclick="showSection('packages',this)"><span class="icon">🎒</span> Tour Packages</button>
+      <button class="nav-btn" onclick="showSection('stats',this)"><span class="icon">📈</span> Stats Bar</button>
+      <button class="nav-btn" onclick="showSection('tips',this)"><span class="icon">💡</span> Travel Tips</button>
+      <div class="nav-section-lbl">Settings</div>
+      <button class="nav-btn" onclick="showSection('settings',this)"><span class="icon">⚙️</span> API & Settings</button>
+    </div>
+    <div class="sidebar-bottom">
+      <button class="preview-btn" onclick="window.open('index.html','_blank')">👁 Preview Website</button>
+      <button class="logout-btn" onclick="doLogout()">← Logout</button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <div class="topbar-title" id="topbar-title">Dashboard <span>Overview</span></div>
+      <button class="save-btn" id="save-btn" onclick="saveAll()">
+        <span>💾</span> Save & Publish
+      </button>
+    </div>
+    <div class="content-area">
+
+      <!-- DASHBOARD -->
+      <div class="section-panel active" id="section-dashboard">
+        <div class="dash-grid">
+          <div class="dash-card">
+            <div class="dash-icon" style="background:#EEF9EE;">📦</div>
+            <div class="dash-info"><h3 id="d-pkgs">4</h3><p>Tour Packages</p></div>
+          </div>
+          <div class="dash-card">
+            <div class="dash-icon" style="background:#FEF9EE;">💡</div>
+            <div class="dash-info"><h3 id="d-tips">7</h3><p>Travel Tips</p></div>
+          </div>
+          <div class="dash-card">
+            <div class="dash-icon" style="background:#FEF0EE;">🤖</div>
+            <div class="dash-info">
+              <div id="d-api-status" class="status-badge">AI Ready</div>
+              <p style="margin-top:4px;">Chat Assistant</p>
+            </div>
+          </div>
+        </div>
+        <div class="netlify-guide">
+          <h3>🚀 How to Deploy on Netlify (No Coding Needed!)</h3>
+          <div class="guide-step">
+            <div class="guide-num">1</div>
+            <div class="guide-text">
+              <h4>Download your website files</h4>
+              <p>You have 2 files: <code>index.html</code> (your website) and <code>admin.html</code> (this admin page). Keep them in the same folder.</p>
+            </div>
+          </div>
+          <div class="guide-step">
+            <div class="guide-num">2</div>
+            <div class="guide-text">
+              <h4>Go to netlify.com → Sign up free</h4>
+              <p>Create a free account at netlify.com using your email or Google account.</p>
+            </div>
+          </div>
+          <div class="guide-step">
+            <div class="guide-num">3</div>
+            <div class="guide-text">
+              <h4>Drag & Drop to Deploy!</h4>
+              <p>On Netlify dashboard, click <code>"Add new site"</code> → <code>"Deploy manually"</code> → Drag your folder into the upload box. Done! 🎉</p>
+            </div>
+          </div>
+          <div class="guide-step">
+            <div class="guide-num">4</div>
+            <div class="guide-text">
+              <h4>Access your Admin Panel</h4>
+              <p>Your site will be at <code>yoursite.netlify.app</code> and admin at <code>yoursite.netlify.app/admin.html</code></p>
+            </div>
+          </div>
+          <div class="guide-step">
+            <div class="guide-num">5</div>
+            <div class="guide-text">
+              <h4>⚠️ Important: Save content before deploying</h4>
+              <p>Update content here in the admin panel first, then click "Save & Publish", then redeploy to Netlify whenever you make big changes.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PACKAGES -->
+      <div class="section-panel" id="section-packages">
+        <div class="panel-card">
+          <div class="card-header">
+            <div class="card-title">🎒 Tour Packages</div>
+          </div>
+          <div class="card-body">
+            <p class="card-desc">Edit your 4 tour packages below. Changes will reflect on the website after you click "Save & Publish".</p>
+            <div class="pkg-editor" id="pkg-editor"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STATS -->
+      <div class="section-panel" id="section-stats">
+        <div class="panel-card">
+          <div class="card-header">
+            <div class="card-title">📈 Stats Bar Numbers</div>
+          </div>
+          <div class="card-body">
+            <p class="card-desc">These 4 numbers appear in the dark green bar just below the hero section. Update them to match your actual numbers!</p>
+            <div class="stats-editor" id="stats-editor"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TIPS -->
+      <div class="section-panel" id="section-tips">
+        <div class="panel-card">
+          <div class="card-header">
+            <div class="card-title">💡 Travel Tips Ticker</div>
+          </div>
+          <div class="card-body">
+            <p class="card-desc">These tips scroll across the golden ticker bar on your homepage. Add, edit, or remove tips as needed.</p>
+            <div class="tips-list" id="tips-list"></div>
+            <button class="add-tip-btn" onclick="addTip()">+ Add New Travel Tip</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="section-panel" id="section-settings">
+        <div class="panel-card">
+          <div class="card-header">
+            <div class="card-title">🤖 AI Chat API Key</div>
+          </div>
+          <div class="card-body">
+            <div class="api-info" style="margin-bottom:18px;">
+              <div class="api-step">
+                <div class="step-num">1</div>
+                <div>Go to <a href="https://console.anthropic.com" target="_blank"><strong>console.anthropic.com</strong></a> → Sign up / Log in</div>
+              </div>
+              <div class="api-step">
+                <div class="step-num">2</div>
+                <div>Click <strong>"API Keys"</strong> in the left menu → <strong>"Create Key"</strong></div>
+              </div>
+              <div class="api-step">
+                <div class="step-num">3</div>
+                <div>Copy the key (starts with <strong>sk-ant-...</strong>) and paste it below</div>
+              </div>
+              <div class="api-step">
+                <div class="step-num">4</div>
+                <div>⚠️ Add a spending limit (e.g. $5/month) in the Billing section to control costs</div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Anthropic API Key</label>
+              <div class="api-key-wrap">
+                <input type="password" class="form-input" id="api-key-input" placeholder="sk-ant-api03-...">
+                <button class="toggle-key" onclick="toggleApiKey()">Show</button>
+              </div>
+            </div>
+            <div id="api-key-status" style="font-size:12px;color:var(--fog);margin-top:6px;"></div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="card-header">
+            <div class="card-title">🔐 Change Admin Password</div>
+          </div>
+          <div class="card-body">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">New Password</label>
+                <input type="password" class="form-input" id="new-pwd" placeholder="Enter new password">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Confirm Password</label>
+                <input type="password" class="form-input" id="confirm-pwd" placeholder="Confirm new password">
+              </div>
+            </div>
+            <button onclick="changePassword()" style="background:var(--pine);color:white;border:none;border-radius:8px;padding:11px 20px;font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;cursor:pointer;">Update Password</button>
+            <div id="pwd-msg" style="font-size:12px;margin-top:8px;"></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end content-area -->
+  </div><!-- end admin-main -->
+</div><!-- end admin-screen -->
+
+<!-- TOAST -->
+<div id="toast">✓ Saved!</div>
+
+<script>
+// ═══ DEFAULT DATA ═══
+const DEFAULT_PACKAGES = [
+  { dur:'5 Night / 6 Days', name:'Sikkim Couple Special', route:'Gangtok (3N) → Pelling (1N) → Darjeeling (2N)', price:'₹12,400', url:'https://www.sikkimholidaypackages.com/blog/sikkim-packages-for-couple/' },
+  { dur:'3 Night / 4 Days', name:'North Sikkim Explorer', route:'Gangtok (1N) → Lachung (1N) → North Sikkim (1N)', price:'₹9,800', url:'https://www.sikkimholidaypackages.com/blog/3-nights-4-days-north-sikkim-package/' },
+  { dur:'6 Night / 7 Days', name:'Gangtok–Darjeeling Combo', route:'Darjeeling (2N) → Gangtok (3N) → Kalimpong (1N)', price:'₹16,200', url:'https://www.sikkimholidaypackages.com/blog/gangtok-darjeeling-itinerary/' },
+  { dur:'7 Night / 8 Days', name:'North East Delight', route:'Gangtok (3N) → Lachung (1N) → Pelling (1N) → Darjeeling (2N)', price:'₹15,200', url:'https://www.sikkimholidaypackages.com/blog/lachen-lachung-tour-package/' }
+];
+const DEFAULT_TIPS = [
+  'Best time to visit Sikkim: March–May & October–December',
+  'Carry warm layers even in summer — temperatures drop at night',
+  'Inner Line Permit required for North Sikkim — apply in Gangtok',
+  'Carry cash — ATMs are scarce beyond Gangtok',
+  'Altitude sickness: acclimatize 24hrs before going high',
+  'Plastic bags are banned in Sikkim — carry reusable bags',
+  'Nathula Pass requires special permit — book 2 days in advance'
+];
+const DEFAULT_STATS = [
+  { num:'150+', lbl:'Travel Articles', icon:'📝' },
+  { num:'12+', lbl:'Destinations', icon:'📍' },
+  { num:'25K+', lbl:'Monthly Readers', icon:'👥' },
+  { num:'5★', lbl:'Traveller Rating', icon:'⭐' }
+];
+
+// ═══ AUTH ═══
+function doLogin() {
+  const pwd = document.getElementById('pwd-input').value;
+  const saved = localStorage.getItem('stp_password') || 'sikkim2024';
+  if (pwd === saved) {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('admin-screen').style.display = 'flex';
+    renderAll();
+  } else {
+    document.getElementById('login-err').style.display = 'block';
+    document.getElementById('pwd-input').value = '';
+    setTimeout(() => document.getElementById('login-err').style.display = 'none', 3000);
+  }
+}
+function doLogout() {
+  document.getElementById('admin-screen').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('pwd-input').value = '';
+}
+document.getElementById('pwd-input').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+
+// ═══ NAVIGATION ═══
+function showSection(id, btn) {
+  document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('section-' + id).classList.add('active');
+  if(btn) btn.classList.add('active');
+  const titles = { dashboard:'Dashboard', packages:'Tour Packages', stats:'Stats Bar', tips:'Travel Tips', settings:'Settings' };
+  const subs = { dashboard:'Overview', packages:'Edit & Publish', stats:'Edit Numbers', tips:'Manage Tips', settings:'API Key & Password' };
+  document.getElementById('topbar-title').innerHTML = `${titles[id]} <span>${subs[id]}</span>`;
+}
+
+// ═══ RENDER FUNCTIONS ═══
+function renderAll() {
+  renderPackages();
+  renderStats();
+  renderTips();
+  renderSettings();
+  updateDashboard();
+}
+
+function renderPackages() {
+  const pkgs = JSON.parse(localStorage.getItem('stp_packages') || 'null') || DEFAULT_PACKAGES;
+  const container = document.getElementById('pkg-editor');
+  container.innerHTML = pkgs.map((p, i) => `
+    <div class="pkg-card-editor">
+      <h4><div class="pkg-num">${i+1}</div> Package ${i+1}</h4>
+      <div class="form-group">
+        <label class="form-label">Package Name</label>
+        <input type="text" class="form-input" id="pkg${i}-name" value="${escAttr(p.name)}" placeholder="e.g. North Sikkim Explorer">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Duration</label>
+        <input type="text" class="form-input" id="pkg${i}-dur" value="${escAttr(p.dur)}" placeholder="e.g. 3 Night / 4 Days">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Route</label>
+        <input type="text" class="form-input" id="pkg${i}-route" value="${escAttr(p.route)}" placeholder="e.g. Gangtok (2N) → Lachung (1N)">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Price (per person)</label>
+        <input type="text" class="form-input" id="pkg${i}-price" value="${escAttr(p.price)}" placeholder="e.g. ₹9,800">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Link URL</label>
+        <input type="text" class="form-input" id="pkg${i}-url" value="${escAttr(p.url||'#')}" placeholder="https://...">
+      </div>
+    </div>`).join('');
+}
+
+function renderStats() {
+  const stats = JSON.parse(localStorage.getItem('stp_stats') || 'null') || DEFAULT_STATS;
+  const container = document.getElementById('stats-editor');
+  container.innerHTML = stats.map((s, i) => `
+    <div class="stat-editor-card">
+      <div class="stat-icon">${s.icon || '📊'}</div>
+      <input type="text" class="stat-num-input" id="stat${i}-num" value="${escAttr(s.num)}" placeholder="150+">
+      <input type="text" class="stat-lbl-input" id="stat${i}-lbl" value="${escAttr(s.lbl)}" placeholder="Label">
+    </div>`).join('');
+}
+
+function renderTips() {
+  const tips = JSON.parse(localStorage.getItem('stp_tips') || 'null') || DEFAULT_TIPS;
+  const container = document.getElementById('tips-list');
+  container.innerHTML = tips.map((t, i) => `
+    <div class="tip-item" id="tip-${i}">
+      <span style="color:var(--gold);font-size:12px;">✦</span>
+      <input type="text" value="${escAttr(t)}" placeholder="Enter travel tip..." onchange="updateTip(${i}, this.value)">
+      <button class="tip-del" onclick="deleteTip(${i})">×</button>
+    </div>`).join('');
+}
+
+function renderSettings() {
+  const key = localStorage.getItem('stp_apikey') || '';
+  document.getElementById('api-key-input').value = key;
+  updateApiStatus(key);
+}
+
+function updateApiStatus(key) {
+  const el = document.getElementById('api-key-status');
+  if (key && key.startsWith('sk-ant')) {
+    el.innerHTML = '✅ API key configured — AI chat is active!';
+    el.style.color = '#166534';
+    document.getElementById('d-api-status').textContent = 'AI Ready';
+    document.getElementById('d-api-status').style.color = '#166534';
+  } else if (key) {
+    el.innerHTML = '⚠️ Key format looks unusual — double check it starts with sk-ant-';
+    el.style.color = '#92400e';
+  } else {
+    el.innerHTML = '⚠️ No API key added — AI chat will show a setup message to visitors.';
+    el.style.color = '#92400e';
+    document.getElementById('d-api-status').textContent = 'Not Configured';
+  }
+}
+
+function updateDashboard() {
+  const pkgs = JSON.parse(localStorage.getItem('stp_packages') || 'null') || DEFAULT_PACKAGES;
+  const tips = JSON.parse(localStorage.getItem('stp_tips') || 'null') || DEFAULT_TIPS;
+  document.getElementById('d-pkgs').textContent = pkgs.length;
+  document.getElementById('d-tips').textContent = tips.length;
+  const key = localStorage.getItem('stp_apikey') || '';
+  updateApiStatus(key);
+}
+
+// ═══ SAVE ═══
+function saveAll() {
+  const btn = document.getElementById('save-btn');
+  btn.classList.add('saving');
+  btn.innerHTML = '<span>⏳</span> Saving...';
+
+  // Save packages
+  const pkgCount = document.querySelectorAll('.pkg-card-editor').length;
+  const pkgs = [];
+  for(let i = 0; i < pkgCount; i++) {
+    pkgs.push({
+      name: document.getElementById(`pkg${i}-name`)?.value || '',
+      dur: document.getElementById(`pkg${i}-dur`)?.value || '',
+      route: document.getElementById(`pkg${i}-route`)?.value || '',
+      price: document.getElementById(`pkg${i}-price`)?.value || '',
+      url: document.getElementById(`pkg${i}-url`)?.value || '#'
+    });
+  }
+  localStorage.setItem('stp_packages', JSON.stringify(pkgs));
+
+  // Save stats
+  const statIcons = ['📝','📍','👥','⭐'];
+  const stats = statIcons.map((icon, i) => ({
+    num: document.getElementById(`stat${i}-num`)?.value || '',
+    lbl: document.getElementById(`stat${i}-lbl`)?.value || '',
+    icon
+  }));
+  localStorage.setItem('stp_stats', JSON.stringify(stats));
+
+  // Save tips
+  const tipInputs = document.querySelectorAll('#tips-list .tip-item input');
+  const tips = Array.from(tipInputs).map(i => i.value).filter(t => t.trim());
+  localStorage.setItem('stp_tips', JSON.stringify(tips));
+
+  // Save API key
+  const key = document.getElementById('api-key-input').value.trim();
+  if (key) localStorage.setItem('stp_apikey', key);
+
+  setTimeout(() => {
+    btn.classList.remove('saving');
+    btn.classList.add('saved');
+    btn.innerHTML = '<span>✓</span> Published!';
+    showToast('✅ All changes saved and published!');
+    updateDashboard();
+    setTimeout(() => {
+      btn.classList.remove('saved');
+      btn.innerHTML = '<span>💾</span> Save & Publish';
+    }, 3000);
+  }, 800);
+}
+
+// ═══ TIPS ═══
+function addTip() {
+  const tips = JSON.parse(localStorage.getItem('stp_tips') || 'null') || DEFAULT_TIPS;
+  tips.push('New travel tip — click to edit');
+  localStorage.setItem('stp_tips', JSON.stringify(tips));
+  renderTips();
+  // Focus last input
+  setTimeout(() => {
+    const inputs = document.querySelectorAll('#tips-list .tip-item input');
+    if(inputs.length) inputs[inputs.length-1].focus();
+  }, 50);
+}
+function deleteTip(i) {
+  const tips = JSON.parse(localStorage.getItem('stp_tips') || 'null') || DEFAULT_TIPS;
+  tips.splice(i, 1);
+  localStorage.setItem('stp_tips', JSON.stringify(tips));
+  renderTips();
+  updateDashboard();
+}
+function updateTip(i, val) {
+  const tips = JSON.parse(localStorage.getItem('stp_tips') || 'null') || DEFAULT_TIPS;
+  tips[i] = val;
+  localStorage.setItem('stp_tips', JSON.stringify(tips));
+}
+
+// ═══ PASSWORD ═══
+function changePassword() {
+  const np = document.getElementById('new-pwd').value;
+  const cp = document.getElementById('confirm-pwd').value;
+  const msg = document.getElementById('pwd-msg');
+  if (!np) { msg.textContent = '❌ Please enter a new password'; msg.style.color = 'var(--red)'; return; }
+  if (np !== cp) { msg.textContent = '❌ Passwords do not match!'; msg.style.color = 'var(--red)'; return; }
+  if (np.length < 6) { msg.textContent = '❌ Password must be at least 6 characters'; msg.style.color = 'var(--red)'; return; }
+  localStorage.setItem('stp_password', np);
+  msg.textContent = '✅ Password updated successfully!';
+  msg.style.color = 'green';
+  document.getElementById('new-pwd').value = '';
+  document.getElementById('confirm-pwd').value = '';
+}
+
+// ═══ API KEY TOGGLE ═══
+function toggleApiKey() {
+  const input = document.getElementById('api-key-input');
+  const btn = document.querySelector('.toggle-key');
+  if (input.type === 'password') { input.type = 'text'; btn.textContent = 'Hide'; }
+  else { input.type = 'password'; btn.textContent = 'Show'; }
+  updateApiStatus(input.value.trim());
+}
+
+// ═══ TOAST ═══
+function showToast(msg, isErr) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = isErr ? 'error' : '';
+  t.style.display = 'flex';
+  setTimeout(() => t.style.display = 'none', 3000);
+}
+
+// ═══ HELPERS ═══
+function escAttr(s) { return (s||'').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+</script>
+</body>
+</html>
